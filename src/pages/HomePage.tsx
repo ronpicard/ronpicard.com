@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Seo } from '../components/Seo'
 import { SiteTopBar } from '../components/SiteTopBar'
+import { SOCIAL } from '../config/site'
 import { SEARCH_PARAM } from '../components/SiteSearch'
 import { useSearchParams } from 'react-router-dom'
 import { articles, getArticleTitleList, ProjectCard } from '../features/articles'
@@ -47,8 +48,13 @@ export default function HomePage() {
       <SiteTopBar />
       <h1 className="header__tagline">Projects in AI, software &amp; aviation</h1>
       <p className="home-intro">
-        I&apos;m Ron Picard, a 10X engineer. This is where I post my projects like apps, games, free
-        software engineering lessons, AI musings, and other topics I&apos;m interested in.
+        I&apos;m Ron Picard, founder of{' '}
+        <a className="home-intro__link" href={SOCIAL.botlegger} target="_blank" rel="noopener noreferrer">
+          Bot Legger
+        </a>{' '}
+        and a 10X engineer with deep experience across software, hardware, AI, aviation, business,
+        and mathematics. This is where I post my projects like apps, games, free software
+        engineering lessons, AI musings, and other topics I&apos;m interested in.
       </p>
 
       <main id="main-content" className="main" tabIndex={-1}>

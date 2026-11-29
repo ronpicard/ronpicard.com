@@ -66,6 +66,21 @@ const cardCount = () => container.querySelectorAll('.project-list__item').length
 const status = () => container.querySelector('.post-filter__status')?.textContent ?? ''
 const search = () => container.querySelector('[data-testid="search"]')?.textContent ?? ''
 
+describe('HomePage intro', () => {
+  it('introduces Ron as Bot Legger founder, linking Bot Legger in a new tab', () => {
+    renderHome()
+    const intro = container.querySelector('.home-intro')
+    expect(intro?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      "I'm Ron Picard, founder of Bot Legger and a 10X engineer with deep experience across software, hardware, AI, aviation, business, and mathematics. This is where I post my projects like apps, games, free software engineering lessons, AI musings, and other topics I'm interested in.",
+    )
+    const link = intro?.querySelector('a')
+    expect(link?.textContent).toBe('Bot Legger')
+    expect(link?.getAttribute('href')).toBe('https://botlegger.com/')
+    expect(link?.getAttribute('target')).toBe('_blank')
+    expect(link?.getAttribute('rel')).toBe('noopener noreferrer')
+  })
+})
+
 describe('HomePage pinned posts', () => {
   const pinned = articles.filter((a) => a.pinned)
 

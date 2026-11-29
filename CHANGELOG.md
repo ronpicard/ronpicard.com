@@ -27,6 +27,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The home page introduction now reads "founder of Bot Legger and a 10X engineer with deep experience across software, hardware, AI, aviation, business, and mathematics", with Bot Legger linking to botlegger.com in a new tab.
+- The Bot Legger post names the current release, version 0.26.0 (November 29, 2026).
 - The BotLegger post and its header icon say **Bot Legger**, the app's new two-word name. The post's old address still works, and searching for "botlegger" still finds it.
 - The Bot Legger icon in the header and on its post card is Bot Legger's new app face (azure, two eyes glancing up to one side), and the Bot Legger post's picture, video poster, and share image are the first frame of the tour re-recorded on November 20.
 - The Bot Legger post plays the re-recorded Bot Legger tour (November 19, 2026) muted behind its home-page card and behind its title when opened, under a dark fade that keeps the text readable. The video loads only once on screen, plays only while visible, has a pause button, and shows a still frame for visitors who prefer reduced motion. Its picture and link preview use the new tour's first frame, and the post now describes version 0.13.0 for Mac, Windows, and Linux.
