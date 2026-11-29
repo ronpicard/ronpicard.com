@@ -1,10 +1,13 @@
 import { useMemo } from 'react'
+import { LinkBrandIcon } from '../components/BrandIcons'
 import { Seo } from '../components/Seo'
 import { SiteTopBar } from '../components/SiteTopBar'
 import { SOCIAL } from '../config/site'
 import { SEARCH_PARAM } from '../components/SiteSearch'
 import { useSearchParams } from 'react-router-dom'
 import { articles, getArticleTitleList, ProjectCard } from '../features/articles'
+import { resolveAssetUrl } from '../lib/assetUrl'
+import { safeArticleLinkHref } from '../lib/safeUrls'
 import { useSearchIndex } from '../lib/searchIndex'
 import { normalizeSearchQuery, searchArticles } from '../lib/siteSearchQuery'
 import { homeSeoInput } from '../../shared/seoHead'
@@ -72,6 +75,9 @@ export default function HomePage() {
         <ul className="project-list" role="list">
           {shown.map((item, index) => {
             const featured = !filtering && item.pinned === true
+            // A pinned post's heading opens with the logo of its lead link, when that site has one.
+            const leadLink = featured ? item.extraLinks.find((link) => link.lead) : undefined
+            const leadHref = leadLink ? safeArticleLinkHref(leadLink.href, resolveAssetUrl) : null
             return (
               <li
                 key={item.slug}
@@ -80,7 +86,10 @@ export default function HomePage() {
                 {featured ? (
                   <div className="pinned-feature__head">
                     <p className="pinned-feature__eyebrow">Featured</p>
-                    <h2 className="pinned-feature__title">{item.pinnedTitle ?? item.title}</h2>
+                    <h2 className="pinned-feature__title">
+                      {leadHref ? <LinkBrandIcon className="pinned-feature__logo" href={leadHref} /> : null}
+                      {item.pinnedTitle ?? item.title}
+                    </h2>
                   </div>
                 ) : null}
                 <ProjectCard item={item} priority={index < PRIORITY_CARD_COUNT} featured={featured} />

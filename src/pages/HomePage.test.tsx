@@ -103,6 +103,15 @@ describe('HomePage pinned posts', () => {
     expect(container.querySelectorAll('.pinned-feature__head')).toHaveLength(1)
   })
 
+  it("opens a pinned heading with the logo of the post's lead link", () => {
+    renderHome()
+    const title = container.querySelector('.project-list__item--pinned .pinned-feature__title')
+    const logo = title?.querySelector('img.pinned-feature__logo')
+    expect(logo?.getAttribute('src')).toMatch(/\/botlegger-logo\.png$/)
+    expect(logo?.getAttribute('alt')).toBe('')
+    expect(title?.firstElementChild).toBe(logo)
+  })
+
   it('shows search results as a uniform grid, pinned posts included', () => {
     renderHome('/?q=botlegger')
     expect(container.querySelector('.project-list__item')?.textContent).toContain('Bot Legger')

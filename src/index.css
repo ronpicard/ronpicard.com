@@ -812,6 +812,14 @@ body {
   color: var(--text);
 }
 
+/* The lead link's logo, sized to the heading's capitals and sitting on its first line. */
+.pinned-feature__logo {
+  width: 1em;
+  height: 1em;
+  margin-right: 0.4em;
+  vertical-align: -0.14em;
+}
+
 .project-card--featured {
   border-color: var(--border-strong);
 }
