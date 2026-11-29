@@ -75,6 +75,9 @@
   --media-raised: #171717;
   --media-surface: rgba(0, 0, 0, 0.72);
   --media-surface-hover: rgba(23, 23, 23, 0.85);
+  /* A soft dark patch behind text over video: no outline, fading out past the text. */
+  --media-scrim: rgba(0, 0, 0, 0.78);
+  --media-scrim-feather: 0 0 0.9rem 0.2rem rgba(0, 0, 0, 0.78);
   --media-control: rgba(15, 15, 15, 0.9);
   --media-control-hover: rgba(38, 38, 38, 0.95);
   --radius: 12px;
@@ -836,22 +839,36 @@ body {
     height: 100%;
   }
 
+  /* A small soft-edged dark patch in the corner, so the rest of the picture or video stays uncovered. */
   .project-card--featured .project-card__body {
+    --featured-inset: clamp(0.75rem, 1.5vw, 1.25rem);
     position: absolute;
-    inset: auto 0 0;
-    padding: 6rem clamp(1.25rem, 3vw, 2.5rem) clamp(0.75rem, 2vw, 1.75rem);
-    background: linear-gradient(
-      to top,
-      rgba(0, 0, 0, 0.96) 0%,
-      rgba(0, 0, 0, 0.88) 55%,
-      rgba(0, 0, 0, 0) 100%
-    );
+    /* Lifted clear of the bottom edge, where a recorded app's input bar usually sits. */
+    inset: auto auto 9% var(--featured-inset);
+    width: fit-content;
+    max-width: min(31rem, calc(100% - 2 * var(--featured-inset)));
+    padding: 0.6rem 0.8rem;
+    border-radius: var(--radius);
+    background: var(--media-scrim);
+    box-shadow: var(--media-scrim-feather);
   }
 
   .project-card--featured .project-card__title,
   .project-card--featured .project-card__summary {
     flex: 0 0 auto;
     max-width: 46rem;
+  }
+
+  /* Kept short so the panel covers as little of the picture as it can. */
+  .project-card--featured .project-card__title {
+    margin-bottom: 0.4rem;
+    font-size: 1.5rem;
+  }
+
+  .project-card--featured .project-card__summary {
+    margin-bottom: 0.7rem;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
 
   /* Text over the picture stays light in both schemes; buttons and the badge keep the page's. */
@@ -1740,8 +1757,9 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: top center;
+  /* The whole frame, never cropped: a recording that is not 16:9 gets black bars at its sides. */
+  object-fit: contain;
+  object-position: center;
   display: block;
   background: #000;
 }
@@ -1782,7 +1800,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: clamp(17rem, 40vw, 34rem);
+  aspect-ratio: 16 / 9;
   padding: clamp(1rem, 3vw, 2.25rem);
   overflow: hidden;
   border: 1px solid var(--border);
@@ -1797,14 +1815,15 @@ body {
   inset: 0;
 }
 
-.article-header__media::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0) 22%),
-    linear-gradient(to top, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.82) 38%, rgba(0, 0, 0, 0.1) 78%);
+/* The title and meta sit on a small soft-edged dark patch, so the rest of the video stays uncovered. */
+.article-header--video .article-header__text {
+  align-self: flex-start;
+  max-width: min(52rem, 100%);
+  margin-top: 1rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: var(--radius);
+  background: var(--media-scrim);
+  box-shadow: var(--media-scrim-feather);
 }
 
 .article-header--video > :not(.article-header__media) {
@@ -1823,13 +1842,42 @@ body {
 }
 
 .article-header--video .article-header__title {
-  max-width: 52rem;
-  margin-top: 1rem;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.8);
+  margin-bottom: 0.6rem;
 }
 
 .article-header--video .article-header__meta time {
   color: var(--text);
+}
+
+/* On phones a panel would hide most of a short header, so the text sits under the whole video. */
+@media (max-width: 42rem) {
+  .article-header--video {
+    aspect-ratio: auto;
+    padding: 0;
+  }
+
+  .article-header--video .article-header__media {
+    position: relative;
+    inset: auto;
+    aspect-ratio: 16 / 10;
+  }
+
+  .article-header--video .article-back {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    margin: 0;
+  }
+
+  .article-header--video .article-header__text {
+    align-self: stretch;
+    max-width: none;
+    margin: 0;
+    padding: 0.9rem 1rem 1rem;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
 }
 
 .embed-frame {

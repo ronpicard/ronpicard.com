@@ -264,22 +264,24 @@ export default function ArticlePage() {
             <Link className="article-back" to="/">
               ← Home
             </Link>
-            <h1 className="article-header__title">{article.title}</h1>
-            <div className="article-header__meta">
-              <span className={`project-card__badge ${articleKindBadgeClass(article.kind)}`}>
-                {articleKindLabel(article.kind)}
-              </span>
-              <time dateTime={article.date}>{formatArticleDate(article.date)}</time>
-              {topic ? (
-                <Link className="article-header__topic" to={topicPath(topic.slug)}>
-                  {topic.label}
-                </Link>
-              ) : null}
-              {article.series ? (
-                <span className="article-header__series">
-                  {article.series.name}, {seriesPartLabel(article.series)}
+            <div className="article-header__text">
+              <h1 className="article-header__title">{article.title}</h1>
+              <div className="article-header__meta">
+                <span className={`project-card__badge ${articleKindBadgeClass(article.kind)}`}>
+                  {articleKindLabel(article.kind)}
                 </span>
-              ) : null}
+                <time dateTime={article.date}>{formatArticleDate(article.date)}</time>
+                {topic ? (
+                  <Link className="article-header__topic" to={topicPath(topic.slug)}>
+                    {topic.label}
+                  </Link>
+                ) : null}
+                {article.series ? (
+                  <span className="article-header__series">
+                    {article.series.name}, {seriesPartLabel(article.series)}
+                  </span>
+                ) : null}
+              </div>
             </div>
           </header>
 

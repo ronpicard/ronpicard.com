@@ -213,6 +213,37 @@ test.describe('colour scheme: light', () => {
     await expect(header.locator('.article-back')).toHaveCSS('color', 'rgb(0, 255, 200)')
     await expect(header.getByRole('button', { name: 'Pause the background video' })).toHaveCSS('color', 'rgb(250, 250, 250)')
   })
+
+  test('shows the whole featured video with its text on a small patch', async ({ page }) => {
+    const coveredShare = (outer: string, inner: string) =>
+      page.evaluate(
+        ([outerSelector, innerSelector]) => {
+          const box = document.querySelector(outerSelector)!.getBoundingClientRect()
+          const panel = document.querySelector(innerSelector)!.getBoundingClientRect()
+          return (panel.width * panel.height) / (box.width * box.height)
+        },
+        [outer, inner],
+      )
+
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/')
+    // The whole frame shows: the video is fitted inside its window, never cropped.
+    await expect(page.locator('.project-card--featured video')).toHaveCSS('object-fit', 'contain')
+    expect(await coveredShare('.project-card--featured', '.project-card--featured .project-card__body')).toBeLessThanOrEqual(0.25)
+
+    await page.goto('/blog/botlegger/')
+    await expect(page.locator('.article-header--video .article-header__title')).toBeVisible()
+    await expect(page.locator('.article-header--video video')).toHaveCSS('object-fit', 'contain')
+    const headerBox = await page.locator('.article-header--video').boundingBox()
+    expect(headerBox!.width / headerBox!.height).toBeCloseTo(16 / 9, 1)
+    expect(await coveredShare('.article-header--video', '.article-header--video .article-header__text')).toBeLessThanOrEqual(0.25)
+
+    // On a phone the title sits under the video rather than over it.
+    await page.setViewportSize({ width: 375, height: 812 })
+    const media = await page.locator('.article-header--video .article-header__media').boundingBox()
+    const text = await page.locator('.article-header--video .article-header__text').boundingBox()
+    expect(text!.y).toBeGreaterThanOrEqual(media!.y + media!.height - 1)
+  })
 })
 
 test.describe('colour scheme: dark', () => {

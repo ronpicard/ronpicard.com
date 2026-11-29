@@ -60,7 +60,7 @@ In `src/data/siteArticles.json`, leave `bodyPath` null and provide a validated r
 | `npm test` | Run Vitest unit tests once (412 tests) |
 | `npm run test:watch` | Vitest in watch mode |
 | `npm run test:coverage` | Vitest with V8 coverage report and enforced thresholds |
-| `npm run test:e2e` | Playwright browser smoke tests (25 tests × desktop and mobile projects; starts Vite dev server) |
+| `npm run test:e2e` | Playwright browser smoke tests (26 tests × desktop and mobile projects; starts Vite dev server) |
 | `npm run test:e2e:ui` | Playwright UI mode |
 | `npm run build` | Typecheck + Vite → `dist/` (committed JSON + `public/`) |
 | `npm run build:full` | Typecheck + mirror assets + snapshot READMEs + thumbnails + sized images + share cards + Vite + SSR bundle + prerender (use before deploy) |
@@ -139,7 +139,7 @@ Smoke tests use [Playwright](https://playwright.dev/) (`playwright.config.ts`, `
 - Home project list and card → article navigation
 - Search combobox Arrow/Enter navigation, Escape to close, and a 16px minimum input font size (iOS focus-zoom guard)
 - Keyboard skip link
-- Light and dark colour schemes: page and text colours switch with `prefers-color-scheme`, light-scheme links reach 4.5:1, text over the featured video and video header stays light, and the GitHub mark swaps
+- Light and dark colour schemes: page and text colours switch with `prefers-color-scheme`, light-scheme links reach 4.5:1, the featured video shows whole with light text on a small patch, and the GitHub mark swaps
 - HTML article prose, invalid slug → home, legacy slug → canonical slug
 - Demo link host validation, phone-width embed sizing, tap-to-interact guard on touch devices, and Full view toggle
 - Pool Rooms' form-based start action inside the sandboxed demo (mocked game page)
