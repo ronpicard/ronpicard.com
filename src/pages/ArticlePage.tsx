@@ -248,7 +248,7 @@ export default function ArticlePage() {
   )
 
   return (
-    <div className="page page--article" data-ambient-exclude>
+    <div className="page page--article">
       <Seo input={articleSeoInput(article)} />
 
       <SiteTopBar />

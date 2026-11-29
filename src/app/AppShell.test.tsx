@@ -16,8 +16,6 @@ beforeEach(() => {
   container = document.createElement('div')
   document.body.append(container)
   root = createRoot(container)
-  // jsdom has no 2d canvas; the ambient rain bails out cleanly on a null context.
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => null)
 })
 
 afterEach(() => {
@@ -36,7 +34,8 @@ describe('AppShell', () => {
       root.render(<AppShell router={router} />)
     })
     expect(container.querySelector('.skip-link')).not.toBeNull()
-    expect(container.querySelector('.ambient-particles')).not.toBeNull()
+    // The background is a static CSS grid; no animation canvas renders behind the page.
+    expect(container.querySelector('canvas.ambient-particles')).toBeNull()
     expect(container.querySelectorAll('.project-card').length).toBe(
       getArticleTitleList().length,
     )
@@ -68,8 +67,6 @@ describe('AppShell', () => {
     }
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'auto' })
     expect(container.querySelector('.page--article')).not.toBeNull()
-    // Marks the article column so the ambient pulses stay out from under the text.
-    expect(container.querySelector('.page--article')?.hasAttribute('data-ambient-exclude')).toBe(true)
   })
 
   async function renderAt(path: string) {

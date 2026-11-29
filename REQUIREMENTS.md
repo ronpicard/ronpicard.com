@@ -13,7 +13,7 @@ Functional and security constraints for **ronpicard.com**. Update this file when
 
 ### Portfolio presentation
 
-- The homepage MUST remain a simple project catalog with a compact header and uniform cards in the existing dark neon theme.
+- The homepage MUST remain a simple project catalog with a compact header and uniform cards in the site's dark theme: a black page, neutral gray surfaces and borders, self-hosted Inter body text, and the teal accent (`#00ffc8`) limited to links, focus rings, active states, and small eyebrow labels.
 - The grid MUST use three columns at viewport widths of 68rem and above, two from 40rem to below 68rem, and one below 40rem.
 - Card titles MUST use 1.25rem text; homepage dates and supporting text MUST remain readable against the dark background.
 - Phone-width homepage layouts MUST provide at least 1.25rem side padding, respect safe-area insets, and keep the brand and social controls within the viewport.
@@ -24,11 +24,9 @@ Functional and security constraints for **ronpicard.com**. Update this file when
 - Secondary text (dates, summaries, quotes, footer, and previous/next labels) MUST use the same color as article body text, not a dimmed variant; only input placeholders MAY be dimmer.
 - Card thumbnails of photos showing Ron SHOULD show as much of his head as the photo allows, as close to the center as the crop allows, and MUST fill the card frame with no empty or transparent bars.
 
-### Background animation
+### Background
 
-- Background signals MUST follow the 40px grid with right-angle turns, short fading tails, sparse teal pulses, occasional muted blue accents, and quiet intervals between replacement signals.
-- Signals MUST favor open space and dim beneath homepage cards and the header; article exclusion zones MUST remain clear.
-- Reduced-motion users MUST receive a static frame, and the animation MUST NOT track the pointer or use parallax.
+- The page background MUST be a static, faint 40px grid over black and MUST NOT run any ambient animation.
 
 ### Content and routing
 

@@ -7,7 +7,6 @@ import {
   useNavigationType,
   type RouteObject,
 } from 'react-router-dom'
-import { AmbientParticles } from '../components/AmbientParticles'
 import { ArticlePage, TopicPage } from '../features/articles'
 import HomePage from '../pages/HomePage'
 
@@ -67,7 +66,6 @@ type Props = {
 export function AppShell({ router }: Props) {
   return (
     <div className="app-content">
-      <AmbientParticles />
       <div className="app-content__surface">
         <a className="skip-link" href="#main-content">
           Skip to main content
