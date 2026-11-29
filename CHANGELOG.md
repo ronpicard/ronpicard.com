@@ -29,6 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - The site has a calmer look that matches wyvernsystems.com and botlegger.com: a plain black page, neutral gray cards, borders, and buttons, and Inter for text in place of Rajdhani and Orbitron. Teal now marks only links, focus outlines, the selected search result, and small labels such as Featured; the cyan and pink accents and glows are gone.
+- The link preview image for the home and topic pages matches the new look: a plain black card with the name in white and the monogram in teal, without the glow, colour gradient, or grid.
 - The home page introduction now reads "founder of Bot Legger and a 10X engineer with deep experience across software, hardware, AI, aviation, business, and mathematics", with Bot Legger linking to botlegger.com in a new tab.
 - The Bot Legger post names the current release, version 0.26.0 (November 29, 2026).
 - The BotLegger post and its header icon say **Bot Legger**, the app's new two-word name. The post's old address still works, and searching for "botlegger" still finds it.
