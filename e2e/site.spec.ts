@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 
 test.describe('home', () => {
   test('loads project list and opens an article card', async ({ page }) => {
@@ -146,6 +146,88 @@ test.describe('home', () => {
     const header = page.locator('.article-header--video')
     await expect(header.locator('video.background-video')).toHaveAttribute('poster', /botlegger-tour-2026-11-20\.webp$/)
     await expect(header.getByRole('button')).toHaveCount(0)
+  })
+})
+
+/** WCAG relative luminance of a computed `rgb(...)` / `rgba(...)` colour. */
+function luminance(css: string): number {
+  const [r, g, b] = (css.match(/[\d.]+/g) ?? []).slice(0, 3).map((v) => {
+    const c = Number(v) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
+}
+
+/** An element's text colour and the first opaque background behind it. */
+function textAndBackground(locator: Locator) {
+  return locator.evaluate((el) => {
+    let node: Element | null = el
+    let background = ''
+    while (node && !background) {
+      const bg = getComputedStyle(node).backgroundColor
+      const alpha = bg.startsWith('rgba') ? Number(bg.split(',')[3].replace(')', '')) : 1
+      if (alpha === 1) background = bg
+      node = node.parentElement
+    }
+    return { text: getComputedStyle(el).color, background }
+  })
+}
+
+test.describe('colour scheme: light', () => {
+  test.use({ colorScheme: 'light' })
+
+  test('switches the page to light surfaces with a readable teal accent', async ({ page }) => {
+    await page.goto('/')
+    const body = page.locator('body')
+    await expect(body).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+    await expect(body).toHaveCSS('color', 'rgb(23, 23, 23)')
+
+    const intro = await textAndBackground(page.locator('.home-intro__link').first())
+    expect(contrast(intro.text, intro.background)).toBeGreaterThanOrEqual(4.5)
+    const readMore = await textAndBackground(
+      page.locator('.project-card:not(.project-card--featured) .project-card__link').first(),
+    )
+    expect(contrast(readMore.text, readMore.background)).toBeGreaterThanOrEqual(4.5)
+
+    const github = page.locator('.site-top-bar a[aria-label="GitHub"] img')
+    await expect.poll(() => github.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(
+      /github-invertocat-black\.svg$/,
+    )
+  })
+
+  test('keeps text over the featured video and the video header light', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/')
+    const featured = page.locator('.project-card--featured')
+    expect(luminance(await featured.locator('.project-card__title').evaluate((el) => getComputedStyle(el).color))).toBeGreaterThan(0.8)
+    expect(luminance(await featured.locator('.project-card__summary').evaluate((el) => getComputedStyle(el).color))).toBeGreaterThan(0.6)
+
+    await page.goto('/blog/botlegger/')
+    const header = page.locator('.article-header--video')
+    await expect(header.locator('.article-header__title')).toHaveCSS('color', 'rgb(250, 250, 250)')
+    await expect(header.locator('.article-back')).toHaveCSS('color', 'rgb(0, 255, 200)')
+    await expect(header.getByRole('button', { name: 'Pause the background video' })).toHaveCSS('color', 'rgb(250, 250, 250)')
+  })
+})
+
+test.describe('colour scheme: dark', () => {
+  test.use({ colorScheme: 'dark' })
+
+  test('keeps the black page, light text, bright teal and white GitHub mark', async ({ page }) => {
+    await page.goto('/')
+    const body = page.locator('body')
+    await expect(body).toHaveCSS('background-color', 'rgb(0, 0, 0)')
+    await expect(body).toHaveCSS('color', 'rgb(250, 250, 250)')
+    await expect(page.locator('.home-intro__link').first()).toHaveCSS('color', 'rgb(0, 255, 200)')
+    const github = page.locator('.site-top-bar a[aria-label="GitHub"] img')
+    await expect.poll(() => github.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(
+      /github-invertocat-white\.svg$/,
+    )
   })
 })
 

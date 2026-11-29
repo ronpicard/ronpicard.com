@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The site now has a light look as well as the dark one, picked automatically from your device's light or dark setting: a white page with light gray cards and a deeper teal for links that stays easy to read. Text over videos and the interactive figures stay dark in both, and the GitHub and LinkedIn logos switch to their dark and blue versions on the light page.
 - Search now looks inside article text as well as titles and summaries, so a word like "iptables" finds the router tutorial. Posts that match by title or summary come first, then posts that only mention the word.
 - Code in articles is colour-coded (commands, comments, strings, keywords, numbers), and each code block has a Copy button. In a terminal session it copies just the commands, without the `$` or `mysql>` prompts or their output.
 - Article figures have an Enlarge button that opens them full-window with their caption; still figures also open with a click. Close with Escape, the × button, or a click outside.
@@ -27,7 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- The site has a calmer look that matches wyvernsystems.com and botlegger.com: a black page with a faint gray grid, neutral gray cards, borders, and buttons, and Inter for text in place of Rajdhani and Orbitron. Teal now marks only links, focus outlines, the selected search result, and small labels such as Featured; the cyan and pink accents and glows are gone.
+- The site has a calmer look that matches wyvernsystems.com and botlegger.com: a plain black page, neutral gray cards, borders, and buttons, and Inter for text in place of Rajdhani and Orbitron. Teal now marks only links, focus outlines, the selected search result, and small labels such as Featured; the cyan and pink accents and glows are gone.
 - The home page introduction now reads "founder of Bot Legger and a 10X engineer with deep experience across software, hardware, AI, aviation, business, and mathematics", with Bot Legger linking to botlegger.com in a new tab.
 - The Bot Legger post names the current release, version 0.26.0 (November 29, 2026).
 - The BotLegger post and its header icon say **Bot Legger**, the app's new two-word name. The post's old address still works, and searching for "botlegger" still finds it.
@@ -59,7 +60,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Removed
 
-- The animated circuit pulses behind the page. The background is now a still grid.
+- The animated circuit pulses and the grid behind the page. The background is now plain.
 - The `sync:articles` and `merge:blog-post` commands, which scraped posts from the old Squarespace site. That site is gone, and rerunning them would have overwritten hand-edited post data.
 
 - Home page cards' Read more links are now blue, and turn green to match the card's green outline when you hover over the card.

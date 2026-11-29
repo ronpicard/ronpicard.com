@@ -185,7 +185,12 @@ describe('ProjectCard actions', () => {
       Array.from(el?.querySelectorAll('path') ?? []).map((p) => p.getAttribute('fill'))
 
     for (const name of ['Demo', 'Code', 'Releases']) {
-      expect(logoFor(name)?.getAttribute('src')).toMatch(/\/social\/github-invertocat-white\.svg$/)
+      expect(logoFor(name)?.querySelector('img')?.getAttribute('src')).toMatch(
+        /\/social\/github-invertocat-white\.svg$/,
+      )
+      expect(logoFor(name)?.querySelector('source')?.getAttribute('srcset')).toMatch(
+        /\/social\/github-invertocat-black\.svg$/,
+      )
     }
     expect(fills(logoFor('VS Code Marketplace'))).toContain('#007ACC')
     expect(fills(logoFor('Open VSX Registry'))).toEqual(['#c160ef', '#a60ee5'])

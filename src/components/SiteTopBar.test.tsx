@@ -96,16 +96,22 @@ describe('SiteTopBar', () => {
     expect(logo?.getAttribute('alt')).toBe('')
   })
 
-  it("shows LinkedIn's own white [in] bug, unaltered", () => {
+  it("shows LinkedIn's white [in] bug, and its blue one on the light scheme", () => {
     const icon = container.querySelector('a[aria-label="LinkedIn"] img')
     expect(icon?.getAttribute('src')).toMatch(/\/social\/linkedin-in-bug-white\.png$/)
     expect(icon?.getAttribute('alt')).toBe('')
+    const light = container.querySelector('a[aria-label="LinkedIn"] picture source')
+    expect(light?.getAttribute('media')).toBe('(prefers-color-scheme: light)')
+    expect(light?.getAttribute('srcset')).toMatch(/\/social\/linkedin-in-bug-blue\.png$/)
   })
 
-  it("shows GitHub's own white Invertocat, unaltered", () => {
+  it("shows GitHub's white Invertocat, and its dark mark on the light scheme", () => {
     const icon = container.querySelector('a[aria-label="GitHub"] img')
     expect(icon?.getAttribute('src')).toMatch(/\/social\/github-invertocat-white\.svg$/)
     expect(icon?.getAttribute('alt')).toBe('')
+    const light = container.querySelector('a[aria-label="GitHub"] picture source')
+    expect(light?.getAttribute('media')).toBe('(prefers-color-scheme: light)')
+    expect(light?.getAttribute('srcset')).toMatch(/\/social\/github-invertocat-black\.svg$/)
   })
 
   it("shows GitHub's Invertocat for the Wyvern Systems organization too", () => {

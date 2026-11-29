@@ -16,30 +16,45 @@ const YOUTUBE_PATH =
   'M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1 31.5 31.5 0 0 0 .5-5.8 31.5 31.5 0 0 0-.5-5.8z'
 
 /*
- * GitHub's and LinkedIn's own white marks from their brand kits (public/social/), unaltered:
- * the kits' versions for dark backgrounds, which is all this site has.
+ * GitHub's and LinkedIn's own marks from their brand kits (public/social/), unaltered in shape:
+ * the white versions on the dark scheme, and on the light scheme GitHub's dark mark and
+ * LinkedIn's blue [in] bug, chosen by the browser from the visitor's system setting.
  */
-function BrandFile({ file, ratio, size = 22, className }: IconProps & { file: string; ratio: number }) {
+function BrandFile({
+  file,
+  lightFile,
+  ratio,
+  size = 22,
+  className,
+}: IconProps & { file: string; lightFile: string; ratio: number }) {
+  const base = `${getViteBasePath()}/social`
   return (
-    <img
-      className={['brand-logo', className].filter(Boolean).join(' ')}
-      src={`${getViteBasePath()}/social/${file}`}
-      alt=""
-      width={Math.round(size * ratio)}
-      height={size}
-      decoding="async"
-    />
+    <picture className="brand-picture">
+      <source media="(prefers-color-scheme: light)" srcSet={`${base}/${lightFile}`} />
+      <img
+        className={['brand-logo', className].filter(Boolean).join(' ')}
+        src={`${base}/${file}`}
+        alt=""
+        width={Math.round(size * ratio)}
+        height={size}
+        decoding="async"
+      />
+    </picture>
   )
 }
 
-/** LinkedIn's [in] bug, its all-white version. */
+/** LinkedIn's [in] bug: all white on the dark scheme, LinkedIn blue on the light one. */
 export function LinkedInIcon(props: IconProps) {
-  return <BrandFile file="linkedin-in-bug-white.png" ratio={840 / 779} {...props} />
+  return (
+    <BrandFile file="linkedin-in-bug-white.png" lightFile="linkedin-in-bug-blue.png" ratio={840 / 779} {...props} />
+  )
 }
 
-/** GitHub's Invertocat, its white version. */
+/** GitHub's Invertocat: white on the dark scheme, its dark mark on the light one. */
 export function GitHubIcon(props: IconProps) {
-  return <BrandFile file="github-invertocat-white.svg" ratio={98 / 96} {...props} />
+  return (
+    <BrandFile file="github-invertocat-white.svg" lightFile="github-invertocat-black.svg" ratio={98 / 96} {...props} />
+  )
 }
 
 /** YouTube's mark: white play triangle on the red rounded rectangle. */

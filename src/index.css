@@ -19,8 +19,12 @@
     U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/*
+ * Colour tokens. Dark is the default; the light override below follows the visitor's system
+ * setting (prefers-color-scheme), with no manual toggle. Neutral surfaces are shared with
+ * wyvernsystems.com and botlegger.com; teal is the one accent.
+ */
 :root {
-  /* Neutral surfaces shared with wyvernsystems.com and botlegger.com; teal is the one accent. */
   --bg-deep: #000000;
   --bg-card: #0f0f0f;
   --bg-raised: #171717;
@@ -31,11 +35,48 @@
   --text-body: #d4d4d4;
   /* Secondary text (dates, summaries, notes) matches article body text so nothing reads as dimmed. */
   --text-muted: var(--text-body);
+  --text-placeholder: #8a8a8a;
   --accent: #00ffc8;
   --accent-dim: rgba(0, 255, 200, 0.1);
+  /* Text on a solid accent fill (the skip link). */
+  --on-accent: #00120e;
   /* Data-series and syntax colours only (interactive figures, code tokens); not site chrome. */
   --accent-blue: #00d4ff;
   --accent-magenta: #ff2bd6;
+  --tok-comment: rgba(170, 195, 190, 0.62);
+  --tok-prompt: rgba(170, 195, 190, 0.55);
+  --tok-string: #ffd27a;
+  --tok-number: #ffa36b;
+  --tok-keyword: var(--accent-magenta);
+  --tok-command: var(--accent);
+  --tap-highlight: rgba(255, 255, 255, 0.12);
+  --skeleton-lo: rgba(255, 255, 255, 0.04);
+  --skeleton-hi: rgba(255, 255, 255, 0.09);
+  --skeleton-still: rgba(255, 255, 255, 0.06);
+  --empty-media-end: #000000;
+  --shadow-popover: 0 12px 40px rgba(0, 0, 0, 0.75);
+  --shadow-popover-sm: 0 8px 28px rgba(0, 0, 0, 0.7);
+  --shadow-card-hover: 0 20px 50px -24px rgba(0, 0, 0, 0.85);
+  --shadow-media: 0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  --backdrop: rgba(0, 0, 0, 0.82);
+  /*
+   * Fixed dark palette for text and controls drawn over video or imagery (the featured card's
+   * overlay, the article video header, the video toggle, demo-embed and figure-zoom buttons)
+   * and for the interactive figures, whose series colours were drawn for dark. Never
+   * overridden, so these stay light-on-dark in both schemes.
+   */
+  --media-card: #0f0f0f;
+  --media-text: #fafafa;
+  --media-text-body: #d4d4d4;
+  --media-accent: #00ffc8;
+  --media-border: #262626;
+  --media-border-strong: #3a3a3a;
+  --media-border-hover: #525252;
+  --media-raised: #171717;
+  --media-surface: rgba(0, 0, 0, 0.72);
+  --media-surface-hover: rgba(23, 23, 23, 0.85);
+  --media-control: rgba(15, 15, 15, 0.9);
+  --media-control-hover: rgba(38, 38, 38, 0.95);
   --radius: 12px;
   --home-card-min: clamp(16.25rem, 36vw, 24rem);
   --home-grid-gap: clamp(0.75rem, 2.5vw, 1.35rem);
@@ -45,6 +86,62 @@
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, monospace;
 }
 
+/*
+ * Light scheme: the product sites' neutral light values. #00ffc8 is unreadable on white, so the
+ * accent becomes #00785f, the same teal hue darkened to 5.45:1 on #ffffff, 5.22:1 on #fafafa and
+ * 5.00:1 on #f5f5f5. Every code-token colour reaches at least 4.5:1 on the #fafafa code surface.
+ */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg-deep: #ffffff;
+    --bg-card: #fafafa;
+    --bg-raised: #f5f5f5;
+    --border: #e5e5e5;
+    --border-strong: #d4d4d4;
+    --border-hover: #a3a3a3;
+    --text: #171717;
+    --text-body: #404040;
+    --text-placeholder: #6b6b6b;
+    --accent: #00785f;
+    --accent-dim: rgba(0, 120, 95, 0.1);
+    --on-accent: #ffffff;
+    --tok-keyword: #b3008f;
+    --tok-comment: #5c716d;
+    --tok-prompt: #5c716d;
+    --tok-string: #8a5a00;
+    --tok-number: #b34a00;
+    --tap-highlight: rgba(0, 0, 0, 0.08);
+    --skeleton-lo: rgba(0, 0, 0, 0.04);
+    --skeleton-hi: rgba(0, 0, 0, 0.08);
+    --skeleton-still: rgba(0, 0, 0, 0.06);
+    --empty-media-end: #e5e5e5;
+    --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.12);
+    --shadow-popover-sm: 0 8px 24px rgba(0, 0, 0, 0.1);
+    --shadow-card-hover: 0 20px 50px -24px rgba(0, 0, 0, 0.25);
+    --shadow-media: 0 24px 48px -28px rgba(0, 0, 0, 0.35);
+    --backdrop: rgba(0, 0, 0, 0.55);
+  }
+}
+
+/* Over video or imagery, and the dark-authored interactive figures: page tokens remapped to the fixed dark palette. */
+.article-header--video,
+.background-video__toggle,
+.embed-frame__chrome,
+.embed-frame__touch-guard,
+.figure-zoom,
+.interactive-figure {
+  color-scheme: dark;
+  --bg-card: var(--media-card);
+  --text: var(--media-text);
+  --text-body: var(--media-text-body);
+  --text-muted: var(--media-text-body);
+  --accent: var(--media-accent);
+  --bg-raised: var(--media-raised);
+  --border: var(--media-border);
+  --border-strong: var(--media-border-strong);
+  --border-hover: var(--media-border-hover);
+}
+
 *,
 *::before,
 *::after {
@@ -52,7 +149,7 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light dark;
   /* Avoid iOS/Safari inflating text and shifting the grid vs desktop browsers */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -64,13 +161,8 @@ body {
   font-family: var(--font-sans);
   font-weight: 400;
   color: var(--text);
-  /* A static, faint 40px grid over plain black; no ambient animation. */
+  /* The plain page colour: no grid and no ambient animation. */
   background-color: var(--bg-deep);
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 40px 40px;
-  background-attachment: fixed;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -86,7 +178,7 @@ body {
   z-index: 100;
   padding: 0.55rem 0.8rem;
   border-radius: 6px;
-  color: #00120e;
+  color: var(--on-accent);
   background: var(--accent);
   font-family: var(--font-mono);
   font-weight: 700;
@@ -319,7 +411,7 @@ body {
 }
 
 .site-search__input::placeholder {
-  color: #8a8a8a;
+  color: var(--text-placeholder);
 }
 
 .site-search__input:focus {
@@ -369,7 +461,7 @@ body {
   .site-search[data-expanded] .site-search__input {
     width: 100%;
     background: var(--bg-raised);
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.7);
+    box-shadow: var(--shadow-popover-sm);
   }
 }
 
@@ -387,7 +479,7 @@ body {
   border-radius: var(--radius);
   background: var(--bg-raised);
   border: 1px solid var(--border-strong);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75);
+  box-shadow: var(--shadow-popover);
 }
 
 .site-search__empty {
@@ -472,7 +564,7 @@ body {
   border-radius: 8px;
   background: none;
   color: var(--text);
-  -webkit-tap-highlight-color: rgba(255, 255, 255, 0.12);
+  -webkit-tap-highlight-color: var(--tap-highlight);
   transition: color 0.2s ease;
 }
 
@@ -762,8 +854,21 @@ body {
     max-width: 46rem;
   }
 
+  /* Text over the picture stays light in both schemes; buttons and the badge keep the page's. */
+  .project-card--featured .project-card__body {
+    color: var(--media-text);
+  }
+
   .project-card--featured .project-card__summary {
-    color: var(--text);
+    color: var(--media-text);
+  }
+
+  .project-card--featured .project-card__meta time {
+    color: var(--media-text-body);
+  }
+
+  .project-card--featured .project-card__link {
+    color: var(--media-accent);
   }
 
   .project-card--featured .project-card__actions {
@@ -772,7 +877,7 @@ body {
 }
 
 .project-card__media--empty {
-  background: linear-gradient(145deg, var(--bg-raised) 0%, #000 100%);
+  background: linear-gradient(145deg, var(--bg-raised) 0%, var(--empty-media-end) 100%);
 }
 
 /* Fill one fixed frame so every card image is the same size; crop with cover */
@@ -923,6 +1028,11 @@ body {
   align-items: center;
 }
 
+/* The <picture> that swaps GitHub's and LinkedIn's marks by scheme adds no box of its own. */
+.brand-picture {
+  display: contents;
+}
+
 .btn-logo {
   display: block;
   flex-shrink: 0;
@@ -938,7 +1048,7 @@ body {
 
 .project-card:hover {
   border-color: var(--border-strong);
-  box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.85);
+  box-shadow: var(--shadow-card-hover);
   transform: translateY(-2px);
 }
 
@@ -1209,9 +1319,9 @@ body {
   border-radius: 4px;
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.04) 0%,
-    rgba(255, 255, 255, 0.09) 45%,
-    rgba(255, 255, 255, 0.04) 90%
+    var(--skeleton-lo) 0%,
+    var(--skeleton-hi) 45%,
+    var(--skeleton-lo) 90%
   );
   background-size: 200% 100%;
   animation: article-readme-shimmer 1.35s ease-in-out infinite;
@@ -1265,7 +1375,7 @@ body {
 
   .article-readme-skeleton__line {
     animation: none;
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--skeleton-still);
   }
 }
 
@@ -1460,7 +1570,7 @@ body {
 }
 
 .figure-lightbox::backdrop {
-  background: rgba(0, 0, 0, 0.82);
+  background: var(--backdrop);
 }
 
 .figure-lightbox__img {
@@ -1532,29 +1642,29 @@ body {
 }
 
 .article-prose .tok-comment {
-  color: rgba(170, 195, 190, 0.62);
+  color: var(--tok-comment);
   font-style: italic;
 }
 
 .article-prose .tok-string {
-  color: #ffd27a;
+  color: var(--tok-string);
 }
 
 .article-prose .tok-keyword {
-  color: var(--accent-magenta);
+  color: var(--tok-keyword);
 }
 
 .article-prose .tok-number {
-  color: #ffa36b;
+  color: var(--tok-number);
 }
 
 .article-prose .tok-prompt {
-  color: rgba(170, 195, 190, 0.55);
+  color: var(--tok-prompt);
   user-select: none;
 }
 
 .article-prose .tok-command {
-  color: var(--accent);
+  color: var(--tok-command);
   font-weight: 600;
 }
 
@@ -1617,7 +1727,7 @@ body {
   margin: 0 auto 1.5rem;
   border-radius: var(--radius);
   border: 1px solid var(--border);
-  box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--shadow-media);
 }
 
 /*
@@ -1648,7 +1758,7 @@ body {
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.72);
+  background: var(--media-surface);
   color: var(--text);
   font-size: 0.8rem;
   line-height: 1;
@@ -1658,7 +1768,7 @@ body {
 
 .background-video__toggle:hover {
   border-color: var(--border-strong);
-  background: rgba(23, 23, 23, 0.85);
+  background: var(--media-surface-hover);
 }
 
 .background-video__toggle:focus-visible {
@@ -1678,7 +1788,8 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: #000;
-  box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--text);
+  box-shadow: var(--shadow-media);
 }
 
 .article-header__media {
@@ -1707,7 +1818,7 @@ body {
   padding: 0.3rem 0.75rem;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.72);
+  background: var(--media-surface);
   backdrop-filter: blur(6px);
 }
 
@@ -1730,7 +1841,7 @@ body {
   background: #000;
   aspect-ratio: 16 / 10;
   margin-top: 1.25rem;
-  box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--shadow-media);
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
@@ -1785,7 +1896,7 @@ body {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text);
-  background: rgba(15, 15, 15, 0.9);
+  background: var(--media-control);
   border: 1px solid var(--border-strong);
   border-radius: 6px;
   padding: 0.4rem 0.7rem;
@@ -1796,7 +1907,7 @@ body {
 
 .embed-frame__expand:hover {
   border-color: var(--border-hover);
-  background: rgba(38, 38, 38, 0.95);
+  background: var(--media-control-hover);
 }
 
 .embed-frame__expand:focus-visible {
@@ -1833,7 +1944,7 @@ body {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text);
-  background: rgba(15, 15, 15, 0.9);
+  background: var(--media-control);
   border: 1px solid var(--border-strong);
   border-radius: 6px;
   padding: 0.55rem 0.85rem;
