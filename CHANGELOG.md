@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The pinned Bot Legger post says it is coming soon: its heading is "Bot Legger™: AI agents that work for you 24/7, coming soon", it has no Releases button, and the article no longer links a download, the GitHub releases, or the security report there.
 - The site has a calmer look that matches wyvernsystems.com and botlegger.com: a plain black page, neutral gray cards, borders, and buttons, and Inter for text in place of Rajdhani and Orbitron. Teal now marks only links, focus outlines, the selected search result, and small labels such as Featured; the cyan and pink accents and glows are gone.
 - The Featured heading on the home page opens with the Bot Legger icon, so the brand is recognizable before the title is read.
 - The whole Bot Legger tour video is visible. It plays uncropped in a 16:9 window on the home page card and at the top of its post, and the title, summary, and buttons sit on a small soft-edged dark patch in the corner instead of on a dark fade across the bottom half. On phones the post's title sits under the video.

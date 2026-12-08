@@ -303,8 +303,9 @@ describe('showDemoButton / showCodeButton / getArticleTitleList', () => {
     expect(card?.releasesUrl).toBe('https://github.com/ronpicard/clamav-antivirus-ui/releases/latest')
     const withReleases = articles.filter((a) => a.releasesUrl).map((a) => a.slug)
     expect(list.filter((item) => item.releasesUrl).map((item) => item.slug)).toEqual(withReleases)
-    // ClamAV, Auto-Color, AI Rulebook, and Bot Legger ship releases.
-    expect(withReleases).toHaveLength(4)
+    // ClamAV, Auto-Color, and AI Rulebook ship releases; Bot Legger links none until it launches.
+    expect(withReleases).toHaveLength(3)
+    expect(articles.find((a) => a.sourceSlug === 'botlegger')?.releasesUrl ?? null).toBeNull()
   })
 
   it('puts the extension store and company links on the extension cards', () => {
