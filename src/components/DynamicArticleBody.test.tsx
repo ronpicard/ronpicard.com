@@ -46,6 +46,8 @@ describe('DynamicArticleBody', () => {
       )
     })
     expect(container.textContent).toContain('Primed article')
+    expect(container.querySelector('.reading-time')?.textContent).toBe('1 min read')
+    expect(container.querySelector('.article-toc')).toBeNull()
     expect(container.textContent).not.toContain('Loading article')
     expect(container.querySelector('script')).toBeNull()
     expect(container.querySelector('img')?.getAttribute('src')).toBe('/resources/a.png')

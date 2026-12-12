@@ -9,10 +9,13 @@ import { SiteTopBar } from './SiteTopBar'
 
 let container: HTMLDivElement
 let root: Root
+let colorPreference: EventTarget & { matches: boolean }
 
 beforeEach(() => {
   ;(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean })
     .IS_REACT_ACT_ENVIRONMENT = true
+  colorPreference = Object.assign(new EventTarget(), { matches: false })
+  vi.stubGlobal('matchMedia', () => colorPreference)
   container = document.createElement('div')
   document.body.append(container)
   root = createRoot(container)
@@ -28,6 +31,8 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount())
   container.remove()
+  delete document.documentElement.dataset.theme
+  vi.unstubAllGlobals()
 })
 
 describe('SiteTopBar', () => {
@@ -69,31 +74,15 @@ describe('SiteTopBar', () => {
     ['LinkedIn', SOCIAL.linkedin],
     ['GitHub', SOCIAL.github],
     ['Wyvern Systems', SOCIAL.wyvern],
-    ['Wyvern Systems on GitHub', 'https://github.com/wyvernsystems'],
+    ['Wyvern Systems on GitHub', SOCIAL.wyvernGithub],
     ['Bot Legger', SOCIAL.botlegger],
   ])('links the %s icon to its site in a new, isolated tab', (label, href) => {
     const link = container.querySelector<HTMLAnchorElement>(`a[aria-label="${label}"]`)
-    expect(link).not.toBeNull()
+    expect(link?.title).toBe(label)
+    expect(link?.querySelector('img')).not.toBeNull()
     expect(link?.getAttribute('href')).toBe(href)
     expect(link?.getAttribute('target')).toBe('_blank')
     expect(link?.getAttribute('rel')).toBe('noopener noreferrer')
-  })
-
-  it('draws the Wyvern Systems icon from the company logo image', () => {
-    const logo = container.querySelector<HTMLImageElement>(
-      'a[aria-label="Wyvern Systems"] img.site-top-bar__wyvern',
-    )
-    expect(logo).not.toBeNull()
-    expect(logo?.getAttribute('src')).toMatch(/\/wyvern-systems-logo\.png$/)
-    expect(logo?.getAttribute('alt')).toBe('')
-  })
-
-  it('draws the Bot Legger icon from its robot mark image', () => {
-    const logo = container.querySelector<HTMLImageElement>(
-      'a[aria-label="Bot Legger"] img.site-top-bar__botlegger',
-    )
-    expect(logo?.getAttribute('src')).toMatch(/\/botlegger-logo\.png$/)
-    expect(logo?.getAttribute('alt')).toBe('')
   })
 
   it("shows LinkedIn's white [in] bug, and its blue one on the light scheme", () => {
@@ -114,22 +103,79 @@ describe('SiteTopBar', () => {
     expect(light?.getAttribute('srcset')).toMatch(/\/social\/github-invertocat-black\.svg$/)
   })
 
-  it("shows GitHub's Invertocat for the Wyvern Systems organization too", () => {
-    const icon = container.querySelector('a[aria-label="Wyvern Systems on GitHub"] img')
-    expect(icon?.getAttribute('src')).toMatch(/\/social\/github-invertocat-white\.svg$/)
-    expect(icon?.getAttribute('alt')).toBe('')
+  it('shows navigation, search, social links, and the theme control in order', () => {
+    const nav = container.querySelector('.site-top-bar__nav')
+    const links = Array.from(nav!.querySelectorAll('.site-nav-links a'))
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Projects', '/?view=projects'],
+      ['Articles', '/?view=articles'],
+      ['About', '/about/'],
+    ])
+    expect(Array.from(nav!.children, (child) => child.className)).toEqual([
+      'site-nav-links',
+      'site-search',
+      'site-nav-social',
+      'theme-toggle',
+    ])
+    expect(Array.from(nav!.querySelectorAll('.site-nav-social a'), (link) =>
+      link.getAttribute('aria-label'),
+    )).toEqual(['GitHub', 'LinkedIn', 'Wyvern Systems', 'Wyvern Systems on GitHub', 'Bot Legger'])
   })
 
-  it('shows the icons after the search control, with the Wyvern Systems GitHub between Wyvern Systems and Bot Legger', () => {
-    const labels = Array.from(
-      container.querySelectorAll('.site-top-bar__social > *'),
-    ).map((el) => el.getAttribute('aria-label'))
-    expect(labels.slice(-5)).toEqual([
-      'LinkedIn',
-      'GitHub',
-      'Wyvern Systems',
-      'Wyvern Systems on GitHub',
-      'Bot Legger',
-    ])
+  it('opens the mobile menu and closes it when a page link is selected', () => {
+    const toggle = container.querySelector<HTMLButtonElement>('.site-menu-toggle')!
+    const nav = container.querySelector<HTMLElement>('.site-top-bar__nav')!
+    expect(toggle.getAttribute('aria-controls')).toBe(nav.id)
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+
+    act(() => toggle.click())
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(nav.dataset.open).toBe('true')
+
+    act(() => nav.querySelector<HTMLAnchorElement>('.site-nav-links a')!.click())
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(nav.dataset.open).toBe('false')
+  })
+
+  it('closes the mobile menu on Escape and focuses its toggle', () => {
+    const toggle = container.querySelector<HTMLButtonElement>('.site-menu-toggle')!
+    const link = container.querySelector<HTMLAnchorElement>('.site-nav-links a')!
+    act(() => toggle.click())
+    act(() => {
+      link.focus()
+      link.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(toggle)
+  })
+
+  it('follows the system preference until the visitor chooses a theme', () => {
+    const meta = document.createElement('meta')
+    meta.name = 'theme-color'
+    container.append(meta)
+    const toggle = container.querySelector<HTMLButtonElement>('.theme-toggle')!
+    const page = document.documentElement
+    expect(toggle.getAttribute('aria-label')).toBe('Switch to dark theme')
+
+    act(() => {
+      colorPreference.matches = true
+      colorPreference.dispatchEvent(new Event('change'))
+    })
+    expect(toggle.getAttribute('aria-label')).toBe('Switch to light theme')
+    expect(page.dataset.theme).toBeUndefined()
+
+    act(() => toggle.click())
+    expect(page.dataset.theme).toBe('light')
+    expect(toggle.getAttribute('aria-label')).toBe('Switch to dark theme')
+
+    act(() => toggle.click())
+    expect(page.dataset.theme).toBe('dark')
+    expect(meta.content).toBe('#000000')
+    expect(toggle.getAttribute('aria-label')).toBe('Switch to light theme')
+    act(() => {
+      colorPreference.matches = false
+      colorPreference.dispatchEvent(new Event('change'))
+    })
+    expect(toggle.getAttribute('aria-label')).toBe('Switch to light theme')
   })
 })

@@ -8,6 +8,7 @@ import {
   type RouteObject,
 } from 'react-router-dom'
 import { ArticlePage, TopicPage } from '../features/articles'
+import AboutPage from '../pages/AboutPage'
 import HomePage from '../pages/HomePage'
 
 /** Router instance type shared by createBrowserRouter/createMemoryRouter. */
@@ -43,6 +44,7 @@ export const routes: RouteObject[] = [
     element: <RouteLayout />,
     children: [
       { path: '/', element: <HomePage /> },
+      { path: '/about', element: <AboutPage /> },
       { path: '/blog/:slug', element: <ArticlePage /> },
       { path: '/topics/:topic', element: <TopicPage /> },
     ],

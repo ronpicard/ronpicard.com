@@ -1,6 +1,7 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { ProjectCard } from '../components/ProjectCard'
 import { Seo } from '../components/Seo'
+import { SiteFooter } from '../components/SiteFooter'
 import { SiteTopBar } from '../components/SiteTopBar'
 import { getArticlesByTopic, getArticleTitleList } from '../data/articles'
 import { getArticleTopic } from '../../shared/articleTopics'
@@ -39,11 +40,7 @@ export default function TopicPage() {
         </ul>
       </main>
 
-      <footer className="footer">
-        <p>
-          <Link to="/">All posts</Link>
-        </p>
-      </footer>
+      <SiteFooter />
     </div>
   )
 }

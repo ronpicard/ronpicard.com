@@ -336,6 +336,10 @@ describe('prerender main', () => {
     const routeHtml = await readFile(path.join(distDir, 'blog/example-post/index.html'), 'utf8')
     expect(routeHtml).toContain('data-url="/blog/example-post/"')
     expect(renderedUrls).toContain('/blog/example-post/')
+    const about = await readFile(path.join(distDir, 'about/index.html'), 'utf8')
+    expect(about).toContain('data-url="/about/"')
+    expect(about).toContain('"@type":"AboutPage"')
+    expect(about).toContain('rel="canonical" href="https://ronpicard.com/about/"')
 
     // The 404 page has no route to render; its root stays empty.
     const notFoundHtml = await readFile(path.join(distDir, '404.html'), 'utf8')

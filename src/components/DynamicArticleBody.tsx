@@ -130,7 +130,11 @@ export function DynamicArticleBody({ bodyPath, fallbackSummary }: Props) {
 
   return (
     <>
-      {outline && showsTableOfContents(outline) ? <TableOfContents outline={outline} /> : null}
+      {outline && (showsTableOfContents(outline) ? (
+        <TableOfContents outline={outline} />
+      ) : (
+        <p className="reading-time">{outline.minutes} min read</p>
+      ))}
       <div
         ref={proseRef}
         className="article-prose"

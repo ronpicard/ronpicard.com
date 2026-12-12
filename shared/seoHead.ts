@@ -6,7 +6,7 @@
  */
 import { escapeHtml, escapeHtmlAttr } from './htmlEscape.ts'
 import { getArticleTopic, topicPath, type ArticleTopic } from './articleTopics.ts'
-import { articleJsonLd, homeJsonLd, topicJsonLd } from './jsonLd.ts'
+import { articleJsonLd, homeJsonLd, personJsonLd, topicJsonLd } from './jsonLd.ts'
 import { OG_HEIGHT, OG_WIDTH, postShareImage, RESOURCE_OG_DIR, resourceOgPath } from './resourceOgImages.ts'
 import { articlePath } from './siteArticlesRouting.ts'
 import {
@@ -126,6 +126,17 @@ export function homeSeoInput(dims?: { width: number; height: number } | null): S
     imageHeight: dims?.height ?? null,
     imageAlt: DEFAULT_TITLE,
     jsonLd: homeJsonLd(),
+  }
+}
+
+export function aboutSeoInput(): SeoHeadInput {
+  const url = canonicalUrl('/about/')
+  return {
+    ...homeSeoInput(),
+    title: 'About Ron Picard | Software Engineer & Pilot',
+    description: 'Meet Ron Picard, software engineer, private pilot and founder of Bot Legger. Explore his flight logs, software projects and free engineering lessons.',
+    url,
+    jsonLd: { '@context': 'https://schema.org', '@type': 'AboutPage', url, mainEntity: personJsonLd() },
   }
 }
 

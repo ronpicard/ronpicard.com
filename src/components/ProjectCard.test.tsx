@@ -52,6 +52,17 @@ function renderCard(props: { item: ProjectListItem; priority?: boolean; featured
   return container.querySelector('img')
 }
 
+it('offers a featured download only for a validated release', () => {
+  const releasesUrl = 'https://github.com/ronpicard/clamav-antivirus-ui/releases/latest'
+  renderCard({ item: item({ releasesUrl }), featured: true })
+  const download = container.querySelector('.feature-actions a')
+  expect(download?.textContent?.trim()).toBe('Download free')
+  expect(download?.getAttribute('href')).toBe(releasesUrl)
+  expect(download?.getAttribute('rel')).toBe('noopener noreferrer')
+  renderCard({ item: item({ releasesUrl: 'https://example.org/' }), featured: true })
+  expect(container.querySelector('.feature-actions')?.textContent).toBe('Learn more →')
+})
+
 describe('ProjectCard image loading', () => {
   it('loads the generated thumbnail lazily by default', () => {
     const img = renderCard({ item: item() })

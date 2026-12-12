@@ -6,10 +6,11 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['**/*.{test,spec}.{ts,tsx,mjs}'],
-    exclude: ['dist/**', 'node_modules/**', 'e2e/**', 'playwright.config.ts'],
+    exclude: ['.claude/worktrees/**', 'dist/**', 'node_modules/**', 'e2e/**', 'playwright.config.ts'],
     coverage: {
       provider: 'v8',
       exclude: [
+        '.claude/worktrees/**',
         '**/*.{test,spec}.{ts,tsx,mjs}',
         'src/main.tsx',
         'src/App.tsx',

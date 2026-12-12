@@ -98,9 +98,18 @@ describe('AppShell', () => {
     expect(router.state.location.pathname).toBe('/')
   })
 
-  it('keeps the homepage free of a topic button list', async () => {
+  it('offers topic filters on the homepage', async () => {
     await renderAt('/')
-    expect(container.querySelector('nav[aria-label="Topics"]')).toBeNull()
-    expect(container.querySelector('main a[href^="/topics/"]')).toBeNull()
+    const topics = container.querySelector('nav[aria-label="Topics"]')
+    expect(topics?.querySelector('a[href="/?view=aviation"]')?.textContent).toBe('Aviation')
+    expect(topics?.querySelector('[aria-current="page"]')?.textContent).toBe('All')
+  })
+
+  it('shows the About bio and contact link without a portrait', async () => {
+    await renderAt('/about/')
+    expect(container.querySelector('h1')?.textContent).toContain('Ron Picard')
+    expect(container.querySelector('main img')).toBeNull()
+    expect(container.querySelector('main a[href*="linkedin.com"]')).not.toBeNull()
+    expect(container.querySelector('footer a[href$="/feed.xml"]')).not.toBeNull()
   })
 })

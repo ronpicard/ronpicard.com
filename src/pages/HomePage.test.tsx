@@ -65,40 +65,50 @@ function typeInto(input: HTMLInputElement, value: string) {
 const cardCount = () => container.querySelectorAll('.project-list__item').length
 const status = () => container.querySelector('.post-filter__status')?.textContent ?? ''
 const search = () => container.querySelector('[data-testid="search"]')?.textContent ?? ''
+const cardSlugs = () => [...container.querySelectorAll('.project-card')].map((card) => card.getAttribute('data-project'))
 
 describe('HomePage intro', () => {
   it('introduces Ron as Bot Legger founder, linking Bot Legger in a new tab', () => {
     renderHome()
     const intro = container.querySelector('.home-intro')
     expect(intro?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      "I'm Ron Picard, founder of Bot Legger and a 10X engineer with deep experience across software, hardware, AI, aviation, business, and mathematics. This is where I post my projects like apps, games, free software engineering lessons, AI musings, and other topics I'm interested in.",
+      "I'm Ron Picard, founder of Bot Legger. I share the projects I build, the engineering lessons I learn, and my adventures in aviation.",
     )
     const link = intro?.querySelector('a')
     expect(link?.textContent).toBe('Bot Legger')
     expect(link?.getAttribute('href')).toBe('https://botlegger.com/')
     expect(link?.getAttribute('target')).toBe('_blank')
     expect(link?.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(container.querySelector('.intro h1')?.textContent).toBe('I build software, AI systems, and things that fly.')
+    expect([...container.querySelectorAll('.intro-actions a')].map((action) => action.getAttribute('href')))
+      .toEqual(['/?view=projects', '/?view=articles', '/about/'])
   })
 })
 
 describe('HomePage pinned posts', () => {
   const pinned = articles.filter((a) => a.pinned)
 
-  it('leads the grid with each pinned post as a large featured card with a longer summary', () => {
+  it('leads the catalog with a coming-soon feature linking only to the article', () => {
     expect(pinned.map((a) => a.sourceSlug)).toEqual(['botlegger'])
     renderHome()
     const first = container.querySelector('.project-list__item')
     expect(first?.classList.contains('project-list__item--pinned')).toBe(true)
     expect(first?.querySelector('.project-card--featured')).not.toBeNull()
     expect(first?.textContent).toContain('Bot Legger')
-    expect(first?.querySelector('.project-card__summary')?.textContent).toBe(pinned[0]!.summary)
+    expect(first?.querySelector('.feature-summary')?.textContent).toContain('Run a team of AI agents on your own computer.')
+    expect(first?.querySelector('small')?.textContent).toBe('macOS · Windows · Linux')
+    expect(first?.textContent).toContain('coming soon')
+    expect(first?.querySelectorAll('.feature-actions a')).toHaveLength(1)
+    const learnMore = first?.querySelector('.feature-actions a')
+    expect(learnMore?.textContent).toBe('Learn more →')
+    expect(learnMore?.getAttribute('href')).toBe(`/blog/${pinned[0]!.slug}/`)
     expect(container.querySelectorAll('.project-list__item--pinned')).toHaveLength(1)
   })
 
   it('heads a pinned card with a Featured label and its pinned title', () => {
     renderHome()
     const head = container.querySelector('.project-list__item--pinned .pinned-feature__head')
-    expect(head?.querySelector('.pinned-feature__eyebrow')?.textContent).toBe('Featured')
+    expect(head?.querySelector('.pinned-feature__eyebrow')?.textContent).toBe('Featured project')
     expect(head?.querySelector('h2')?.textContent).toBe(pinned[0]!.pinnedTitle)
     expect(container.querySelectorAll('.pinned-feature__head')).toHaveLength(1)
   })
@@ -118,6 +128,56 @@ describe('HomePage pinned posts', () => {
     expect(container.querySelector('.project-list__item--pinned')).toBeNull()
     expect(container.querySelector('.project-card--featured')).toBeNull()
     expect(container.querySelector('.pinned-feature__head')).toBeNull()
+  })
+})
+
+describe('HomePage catalog views', () => {
+  it('links to the six topics and filters the grid when a topic is selected', () => {
+    renderHome()
+    const topics = container.querySelector('nav[aria-label="Topics"]')
+    expect([...topics?.querySelectorAll('a') ?? []].map((link) => link.textContent)).toEqual([
+      'All', 'Apps & games', 'Software', 'Lessons', 'AI & ML', 'Research', 'Aviation',
+    ])
+    expect(topics?.querySelector('[aria-current="page"]')?.textContent).toBe('All')
+    const aviation = topics?.querySelector<HTMLAnchorElement>('a[href="/?view=aviation"]')
+    act(() => aviation?.click())
+    expect(topics?.querySelector('[aria-current="page"]')?.textContent).toBe('Aviation')
+    expect(container.querySelector('h1')?.textContent).toBe('Aviation')
+    expect(container.querySelector('.intro')).toBeNull()
+    expect(cardSlugs()).toEqual(articles.filter((article) => article.topic === 'aviation').map((article) => article.slug))
+  })
+
+  it.each([
+    ['projects', 'Projects', articles.filter(({ pinned, kind }) => pinned || kind === 'app' || kind === 'software')],
+    ['articles', 'Latest articles', articles.filter(({ pinned, kind }) => !pinned && kind === 'post')],
+    ['software-engineering-lessons', 'Engineering lessons', articles.filter(({ topic }) => topic === 'software-engineering-lessons')],
+  ] as const)('shows the matching cards in the %s view', (view, title, matching) => {
+    renderHome(`/?view=${view}`)
+    expect(container.querySelector('h1')?.textContent).toBe(title)
+    expect(container.querySelector('.catalog-views [aria-current="page"]')?.textContent).toBe(title)
+    expect(container.querySelector('.project-card--featured')).toBeNull()
+    expect(cardSlugs()).toEqual(matching.map((article) => article.slug))
+  })
+
+  it('shows the default homepage for an unknown view', () => {
+    renderHome('/?view=unknown')
+    expect(container.querySelector('.intro')).not.toBeNull()
+    expect(container.querySelector('.catalog-bar h2')?.textContent).toBe('Latest work')
+    expect(cardCount()).toBe(articles.length)
+  })
+
+  it('searches all posts from a topic view and restores that topic when cleared', () => {
+    renderHome('/?view=aviation')
+    const initialCards = cardSlugs()
+    const input = filterInput()
+    typeInto(input, 'formal methods 101: induction')
+    expect(container.querySelector('h1')?.textContent).toBe('Search results')
+    expect(cardCount()).toBe(1)
+    expect(container.querySelector('.project-list__item')?.textContent).toContain('Induction')
+    expect(container.querySelector('nav[aria-label="Topics"] [aria-current]')).toBeNull()
+    typeInto(input, '')
+    expect(container.querySelector('h1')?.textContent).toBe('Aviation')
+    expect(cardSlugs()).toEqual(initialCards)
   })
 })
 
@@ -157,7 +217,7 @@ describe('HomePage live search', () => {
   })
 
   it('offers a way back when nothing matches, clearing the header box too', () => {
-    renderHome()
+    renderHome('/?view=aviation')
     typeInto(filterInput(), 'zzzz no such post zzzz')
     expect(cardCount()).toBe(0)
 

@@ -5,7 +5,7 @@ import { render } from './entry-server'
 describe('entry-server render', () => {
   it('renders the homepage card grid to HTML', async () => {
     const { appHtml } = await render('/')
-    expect(appHtml).toContain('Projects in AI, software &amp; aviation')
+    expect(appHtml).toContain('I build software, AI systems, and')
     // Every article card is present in the prerendered markup.
     const cardCount = (appHtml.match(/class="project-card( project-card--featured)?"/g) || []).length
     expect(cardCount).toBe(getArticleTitleList().length)

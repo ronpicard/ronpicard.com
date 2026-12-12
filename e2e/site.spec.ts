@@ -3,8 +3,8 @@ import { expect, test, type Locator } from '@playwright/test'
 test.describe('home', () => {
   test('loads project list and opens an article card', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('heading', { level: 1, name: 'Projects in AI, software & aviation' })).toBeVisible()
-    const list = page.locator('.project-list')
+    await expect(page.getByRole('heading', { level: 1, name: /I build software, AI systems, and things that fly/i })).toBeVisible()
+    const list = page.locator('.project-list').first()
     await expect(list.locator('.project-card').first()).toBeVisible()
 
     await page.getByRole('link', { name: /Open Periodic Table Element Visualizer/i }).click()
@@ -37,7 +37,7 @@ test.describe('home', () => {
 
   test('offers a keyboard skip link on home and article pages', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('heading', { level: 1, name: 'Projects in AI, software & aviation' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /I build software, AI systems, and things that fly/i })).toBeVisible()
     await page.keyboard.press('Tab')
     const skipLink = page.getByRole('link', { name: 'Skip to main content' })
     await expect(skipLink).toBeFocused()
@@ -54,7 +54,9 @@ test.describe('home', () => {
 
   test('links home, topic hubs, and related posts with trailing-slash URLs', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('navigation', { name: 'Topics' })).toHaveCount(0)
+    const topics = page.getByRole('navigation', { name: 'Topics' })
+    await expect(topics).toBeVisible()
+    await expect(topics.getByRole('link', { name: 'Aviation' })).toHaveAttribute('href', '/?view=aviation')
     await page.locator('.project-card').filter({ hasText: 'Officially a Private Pilot!' }).locator('.project-card__overlay-link').click()
     await page.locator('.article-header__topic').click()
     await expect(page).toHaveURL(/\/topics\/aviation\/$/)
@@ -111,20 +113,20 @@ test.describe('home', () => {
     await expect(actions.getByRole('link', { name: 'Releases' })).toHaveAttribute('href', releases)
   })
 
-  test('leads the Bot Legger post with its site link and shows the tour video', async ({ page }) => {
+  test('shows the upcoming Bot Legger tour without download links', async ({ page }) => {
     await page.goto('/')
-    const card = page.locator('.project-card').filter({ hasText: 'Bot Legger™: Your Own Team of AI Bots' })
+    const card = page.locator('.project-card--featured')
     await expect(page.locator('.project-list__item').first()).toHaveClass(/project-list__item--pinned/)
-    await expect(page.locator('.pinned-feature__title')).toHaveText('Bot Legger™: AI agents that work for you 24/7, coming soon')
-    const box = await card.boundingBox()
-    if (box && (page.viewportSize()?.width ?? 0) >= 960) expect(box.width / box.height).toBeCloseTo(16 / 9, 1)
-    await expect(card).toHaveClass(/project-card--featured/)
-    await expect(card.locator('.project-card__actions a').first()).toHaveText('Bot Legger')
-    // The card plays the tour video behind its text instead of showing its picture.
+    await expect(card.getByRole('heading', { level: 2 })).toHaveText('Bot Legger™: AI agents that work for you 24/7, coming soon')
+    const featureActions = card.locator('.feature-actions')
+    await expect(featureActions.getByRole('link')).toHaveCount(1)
+    await expect(card.locator('a[href*="botlegger-releases"]')).toHaveCount(0)
+    const learnMore = featureActions.getByRole('link', { name: 'Learn more →' })
+    await expect(learnMore).toHaveAttribute('href', '/blog/bot-legger-your-own-team-of-ai-bots/')
     await expect(card.locator('video.background-video source')).toHaveAttribute('src', 'https://botlegger.com/video/hero_dark.mp4')
     await expect(card.locator('.project-card__media img')).toHaveCount(0)
     await expect(card.getByRole('button', { name: 'Pause the background video' })).toBeVisible()
-    await card.locator('.project-card__overlay-link').click()
+    await learnMore.click()
     const actions = page.locator('.article-actions--primary a')
     await expect(actions.first()).toHaveText('Bot Legger')
     await expect(actions.first()).toHaveAttribute('href', 'https://botlegger.com/')
@@ -142,7 +144,36 @@ test.describe('home', () => {
     await expect(header.getByRole('button', { name: 'Play the background video' })).toHaveAttribute('aria-pressed', 'true')
   })
 
-  test('shows only the tour poster behind the Bot Legger header under reduced motion', async ({ page }) => {
+  test('opens About and offers theme and RSS controls', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' })
+    await page.goto('/')
+    const menu = page.getByRole('button', { name: 'Open navigation' })
+    if ((page.viewportSize()?.width ?? 0) <= 896) await menu.click()
+    const nav = page.getByRole('navigation', { name: 'Site and social' })
+    for (const name of ['Wyvern Systems', 'Wyvern Systems on GitHub', 'Bot Legger']) {
+      const icon = nav.getByRole('link', { name, exact: true }).locator('img')
+      await expect(icon).toBeVisible()
+      await expect.poll(() => icon.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+    }
+    await nav.getByRole('link', { name: 'About', exact: true }).click()
+    await expect(page).toHaveURL(/\/about\/$/)
+    await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toContainText('Ron Picard')
+    await expect(page.locator('main img')).toHaveCount(0)
+    await expect(page.getByRole('contentinfo').getByRole('link', { name: 'RSS' })).toHaveAttribute(
+      'href',
+      /\/feed\.xml$/,
+    )
+
+    const lightTheme = page.getByRole('button', { name: 'Switch to dark theme' })
+    if (!(await lightTheme.isVisible())) await menu.click()
+    await lightTheme.click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(0, 0, 0)')
+    await page.getByRole('button', { name: 'Switch to light theme' }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  })
+
+  test('shows only the Bot Legger tour poster under reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/blog/botlegger/')
     const header = page.locator('.article-header--video')
@@ -202,49 +233,46 @@ test.describe('colour scheme: light', () => {
     )
   })
 
-  test('keeps text over the featured video and the video header light', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 })
+  test('keeps featured and article text readable beside the media', async ({ page }) => {
     await page.goto('/')
-    const featured = page.locator('.project-card--featured')
-    expect(luminance(await featured.locator('.project-card__title').evaluate((el) => getComputedStyle(el).color))).toBeGreaterThan(0.8)
-    expect(luminance(await featured.locator('.project-card__summary').evaluate((el) => getComputedStyle(el).color))).toBeGreaterThan(0.6)
+    for (const selector of ['.pinned-feature__title', '.feature-summary']) {
+      const { text, background } = await textAndBackground(page.locator(selector))
+      expect(contrast(text, background)).toBeGreaterThanOrEqual(4.5)
+    }
 
     await page.goto('/blog/botlegger/')
-    const header = page.locator('.article-header--video')
-    await expect(header.locator('.article-header__title')).toHaveCSS('color', 'rgb(250, 250, 250)')
-    await expect(header.locator('.article-back')).toHaveCSS('color', 'rgb(0, 255, 200)')
-    await expect(header.getByRole('button', { name: 'Pause the background video' })).toHaveCSS('color', 'rgb(250, 250, 250)')
+    for (const selector of ['.article-header__title', '.article-back']) {
+      const { text, background } = await textAndBackground(page.locator('.article-header--video').locator(selector))
+      expect(contrast(text, background)).toBeGreaterThanOrEqual(4.5)
+    }
   })
 
-  test('shows the whole featured video with its text on a small patch', async ({ page }) => {
-    const coveredShare = (outer: string, inner: string) =>
-      page.evaluate(
-        ([outerSelector, innerSelector]) => {
-          const box = document.querySelector(outerSelector)!.getBoundingClientRect()
-          const panel = document.querySelector(innerSelector)!.getBoundingClientRect()
-          return (panel.width * panel.height) / (box.width * box.height)
-        },
-        [outer, inner],
-      )
+  test('shows uncropped videos in 16:9 frames separate from their text', async ({ page }) => {
+    async function mediaBox(media: Locator) {
+      await expect(media.locator('video')).toHaveCSS('object-fit', 'contain')
+      const box = (await media.boundingBox())!
+      expect(box.width / box.height).toBeCloseTo(16 / 9, 1)
+      return box
+    }
 
-    await page.setViewportSize({ width: 1280, height: 800 })
-    await page.goto('/')
-    // The whole frame shows: the video is fitted inside its window, never cropped.
-    await expect(page.locator('.project-card--featured video')).toHaveCSS('object-fit', 'contain')
-    expect(await coveredShare('.project-card--featured', '.project-card--featured .project-card__body')).toBeLessThanOrEqual(0.25)
+    for (const width of [1280, 375]) {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto('/')
+      const featured = page.locator('.project-card--featured')
+      const featureMedia = await mediaBox(featured.locator('.project-card__media'))
+      const copy = (await featured.locator('.feature-copy').boundingBox())!
+      if (width > 896) {
+        expect(copy.x + copy.width).toBeLessThanOrEqual(featureMedia.x + 1)
+      } else {
+        expect(copy.y + copy.height).toBeLessThanOrEqual(featureMedia.y + 1)
+      }
 
-    await page.goto('/blog/botlegger/')
-    await expect(page.locator('.article-header--video .article-header__title')).toBeVisible()
-    await expect(page.locator('.article-header--video video')).toHaveCSS('object-fit', 'contain')
-    const headerBox = await page.locator('.article-header--video').boundingBox()
-    expect(headerBox!.width / headerBox!.height).toBeCloseTo(16 / 9, 1)
-    expect(await coveredShare('.article-header--video', '.article-header--video .article-header__text')).toBeLessThanOrEqual(0.25)
-
-    // On a phone the title sits under the video rather than over it.
-    await page.setViewportSize({ width: 375, height: 812 })
-    const media = await page.locator('.article-header--video .article-header__media').boundingBox()
-    const text = await page.locator('.article-header--video .article-header__text').boundingBox()
-    expect(text!.y).toBeGreaterThanOrEqual(media!.y + media!.height - 1)
+      await page.goto('/blog/botlegger/')
+      const header = page.locator('.article-header--video')
+      const articleMedia = await mediaBox(header.locator('.article-header__media'))
+      const text = (await header.locator('.article-header__text').boundingBox())!
+      expect(text.y + text.height).toBeLessThanOrEqual(articleMedia.y + 1)
+    }
   })
 })
 
@@ -384,12 +412,14 @@ test.describe('article routes', () => {
     })
     expect(width).toBeGreaterThan(1440 * 0.9)
     expect(width).toBeLessThan(1440)
+    await expect(page.locator('.article-prose')).toBeVisible()
+    expect((await page.locator('.article-prose').boundingBox())!.width).toBeLessThanOrEqual(736)
   })
 
   test('keeps the home catalog and demo embeds usable on a phone viewport', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
-    await expect(page.getByRole('heading', { level: 1, name: 'Projects in AI, software & aviation' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /I build software, AI systems, and things that fly/i })).toBeVisible()
     const homeOverflow = await page.evaluate(() => {
       return document.documentElement.scrollWidth - window.innerWidth
     })
@@ -453,7 +483,7 @@ test.describe('article routes', () => {
   test('redirects unknown and unsafe slugs to home', async ({ page }) => {
     await page.goto('/blog/not-a-real-slug-xyz')
     await expect(page).toHaveURL(/\/$/)
-    await expect(page.getByRole('heading', { level: 1, name: 'Projects in AI, software & aviation' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /I build software, AI systems, and things that fly/i })).toBeVisible()
 
     await page.goto('/blog/not_a_safe_slug')
     await expect(page).toHaveURL(/\/$/)

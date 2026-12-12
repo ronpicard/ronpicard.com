@@ -10,6 +10,7 @@ import {
 import { buildRssFeed } from '../shared/feed.ts'
 import { postShareImage, resourceOgPath } from '../shared/resourceOgImages.ts'
 import {
+  aboutSeoInput,
   articleSeoInput,
   buildSeoHeadTags,
   HOME_SEO_IMAGE,
@@ -125,6 +126,7 @@ export async function main({
     'prerender site articles',
   )
 
+  await writeOut(distDir, 'about/index.html', await renderRoute(injectSeoHead(template, aboutSeoInput()), '/about/'))
   const home = injectSeoHead(template, homeSeoInput(await localImageDims(distDir, HOME_SEO_IMAGE)))
   await writeOut(distDir, 'index.html', await renderRoute(home, '/'))
 
@@ -192,6 +194,7 @@ export async function main({
   // Thin posts stay reachable but are noindex, so the sitemap leaves them out.
   const sitemapEntries = [
     { url: canonicalUrl('/'), lastModified: newest(decoded) },
+    { url: canonicalUrl('/about/') },
     ...topicEntries,
     ...decoded
       .filter((article) => !article.noindex)

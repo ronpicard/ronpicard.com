@@ -7,6 +7,7 @@ import { Seo } from '../components/Seo'
 import { DynamicGithubReadme } from '../components/DynamicGithubReadme'
 import { DynamicArticleBody } from '../components/DynamicArticleBody'
 import { SiteTopBar } from '../components/SiteTopBar'
+import { SiteFooter } from '../components/SiteFooter'
 import { BackgroundVideo } from '../components/BackgroundVideo'
 import {
   articleExtraLinks,
@@ -22,6 +23,7 @@ import { postShareImage } from '../../shared/resourceOgImages'
 import { getArticleTopic, topicPath } from '../../shared/articleTopics'
 import { articleSeoInput } from '../../shared/seoHead'
 import { articlePath } from '../../shared/siteArticlesRouting'
+import { stripTagsForMeta } from '../../shared/siteMeta'
 import {
   safeArticleLinkHref,
   safeArticleVideoUrl,
@@ -93,6 +95,9 @@ export default function ArticlePage() {
   const topic = getArticleTopic(article.topic)
   const videoSrc = safeArticleVideoUrl(article.video?.src)
   const videoPoster = videoSrc ? resolveAssetUrl(article.video?.poster) : null
+  const deck = (article.bodyPath || readmeRawUrl) && article.summary
+    ? stripTagsForMeta(article.summary)
+    : null
   // Text-only posts show their picture so the page is not just a few lines of text.
   const pictureSrc =
     !iframeSrc && !ytId && !otherEmbedSrc && !readmeRawUrl && !videoSrc
@@ -256,11 +261,6 @@ export default function ArticlePage() {
       <main id="main-content" className="article-main" tabIndex={-1}>
         <article>
           <header className={videoSrc ? 'article-header article-header--video' : 'article-header'}>
-            {videoSrc ? (
-              <div className="article-header__media">
-                <BackgroundVideo src={videoSrc} poster={videoPoster} label={article.video?.label ?? article.title} />
-              </div>
-            ) : null}
             <Link className="article-back" to="/">
               ← Home
             </Link>
@@ -282,7 +282,13 @@ export default function ArticlePage() {
                   </span>
                 ) : null}
               </div>
+              {deck ? <p className="article-deck">{deck}</p> : null}
             </div>
+            {videoSrc ? (
+              <div className="article-header__media">
+                <BackgroundVideo src={videoSrc} poster={videoPoster} label={article.video?.label ?? article.title} />
+              </div>
+            ) : null}
           </header>
 
           <div className="article-body">
@@ -298,11 +304,7 @@ export default function ArticlePage() {
 
       <ArticleNav article={article} />
 
-      <footer className="footer">
-        <p>
-          <Link to="/">All posts</Link>
-        </p>
-      </footer>
+      <SiteFooter />
     </div>
   )
 }

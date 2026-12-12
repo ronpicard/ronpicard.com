@@ -10,7 +10,7 @@ npm install
 npm run dev
 ```
 
-The project uses Node.js 22.23.2. Open the URL Vite prints (usually `http://localhost:5173/`). Routes: `/` (project list), `/blog/:slug` (article), `/topics/:topic` (topic hub).
+The project uses Node.js 22.23.2. Open the URL Vite prints (usually `http://localhost:5173/`). Routes include `/` (portfolio and catalog), `/?view=projects`, `/?view=articles`, `/?view=<topic>`, `/about/` (bio and contact), `/blog/:slug` (article), `/topics/:topic` (topic hub).
 
 ## What’s in the repo
 
@@ -57,10 +57,10 @@ In `src/data/siteArticles.json`, leave `bodyPath` null and provide a validated r
 | Command | Purpose |
 |---------|---------|
 | `npm run dev` | Local dev server |
-| `npm test` | Run Vitest unit tests once (413 tests) |
+| `npm test` | Run Vitest unit tests once (421 tests) |
 | `npm run test:watch` | Vitest in watch mode |
 | `npm run test:coverage` | Vitest with V8 coverage report and enforced thresholds |
-| `npm run test:e2e` | Playwright browser smoke tests (26 tests × desktop and mobile projects; starts Vite dev server) |
+| `npm run test:e2e` | Playwright browser smoke tests (27 tests × desktop and mobile projects; starts Vite dev server) |
 | `npm run test:e2e:ui` | Playwright UI mode |
 | `npm run build` | Typecheck + Vite → `dist/` (committed JSON + `public/`) |
 | `npm run build:full` | Typecheck + mirror assets + snapshot READMEs + thumbnails + sized images + share cards + Vite + SSR bundle + prerender (use before deploy) |
@@ -124,7 +124,7 @@ npm run test:coverage   # terminal summary + optional HTML under coverage/
 | Metric | Coverage |
 |--------|----------|
 | Statements | ~97% |
-| Branches | ~92% |
+| Branches | ~93% |
 | Functions | ~97% |
 | Lines | ~98% |
 
@@ -136,10 +136,10 @@ Coverage includes imported shared logic, runtime libraries, article data, tested
 
 Smoke tests use [Playwright](https://playwright.dev/) (`playwright.config.ts`, `e2e/site.spec.ts`) and run on two projects: desktop Chrome and an emulated mobile device (`mobile-chrome`, Pixel 7):
 
-- Home project list and card → article navigation
+- Homepage filters, featured tour, About, RSS, and card → article navigation
 - Search combobox Arrow/Enter navigation, Escape to close, and a 16px minimum input font size (iOS focus-zoom guard)
 - Keyboard skip link
-- Light and dark colour schemes: page and text colours switch with `prefers-color-scheme`, light-scheme links reach 4.5:1, the featured video shows whole with light text on a small patch, and the GitHub mark swaps
+- Light and dark colour schemes: page and text colours switch with `prefers-color-scheme`, light-scheme links reach 4.5:1, the theme toggle overrides the system setting, videos stay uncropped and separate from the text, and the GitHub mark swaps
 - HTML article prose, invalid slug → home, legacy slug → canonical slug
 - Demo link host validation, phone-width embed sizing, tap-to-interact guard on touch devices, and Full view toggle
 - Pool Rooms' form-based start action inside the sandboxed demo (mocked game page)
