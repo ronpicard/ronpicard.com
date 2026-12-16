@@ -29,6 +29,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Links to Wyvern Systems use the monochrome Crest in the top bar and on project cards. The mark follows the text color in both themes.
+
 - The header keeps all five social and company icons in a compact menu on phones. Search and the theme switch stay within reach.
 - The featured Bot Legger tour now says the app is coming soon. Learn more opens the article. Download and release links are hidden until launch.
 - Articles put the title and summary above the media. A narrower reading column and estimated reading times make shorter posts easier to scan. Demos still have room to expand.

@@ -79,7 +79,7 @@ describe('SiteTopBar', () => {
   ])('links the %s icon to its site in a new, isolated tab', (label, href) => {
     const link = container.querySelector<HTMLAnchorElement>(`a[aria-label="${label}"]`)
     expect(link?.title).toBe(label)
-    expect(link?.querySelector('img')).not.toBeNull()
+    expect(link?.querySelector(label === 'Wyvern Systems' ? 'svg[data-brand="wyvern"]' : 'img')).not.toBeNull()
     expect(link?.getAttribute('href')).toBe(href)
     expect(link?.getAttribute('target')).toBe('_blank')
     expect(link?.getAttribute('rel')).toBe('noopener noreferrer')

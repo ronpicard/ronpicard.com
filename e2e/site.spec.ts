@@ -150,7 +150,11 @@ test.describe('home', () => {
     const menu = page.getByRole('button', { name: 'Open navigation' })
     if ((page.viewportSize()?.width ?? 0) <= 896) await menu.click()
     const nav = page.getByRole('navigation', { name: 'Site and social' })
-    for (const name of ['Wyvern Systems', 'Wyvern Systems on GitHub', 'Bot Legger']) {
+    const crest = nav.getByRole('link', { name: 'Wyvern Systems', exact: true }).locator('svg[data-brand="wyvern"]')
+    await expect(crest).toBeVisible()
+    await expect(crest.locator('path')).toHaveAttribute('fill', 'currentColor')
+    await expect.poll(() => crest.locator('path').evaluate((path: SVGPathElement) => path.getTotalLength())).toBeGreaterThan(0)
+    for (const name of ['Wyvern Systems on GitHub', 'Bot Legger']) {
       const icon = nav.getByRole('link', { name, exact: true }).locator('img')
       await expect(icon).toBeVisible()
       await expect.poll(() => icon.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)

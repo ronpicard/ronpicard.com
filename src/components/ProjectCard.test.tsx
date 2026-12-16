@@ -5,6 +5,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { ProjectCard, type ProjectListItem } from './ProjectCard'
+import { SiteTopBar } from './SiteTopBar'
 
 let container: HTMLDivElement
 let root: Root
@@ -168,6 +169,27 @@ describe('ProjectCard actions', () => {
     expect(logo?.getAttribute('src')).toMatch(/botlegger-logo\.png$/)
   })
 
+  function expectWyvernCrest(icon: Element | null) {
+    expect(icon?.matches('svg[data-brand="wyvern"]')).toBe(true)
+    const path = icon?.querySelector('path')
+    expect(path?.getAttribute('fill')).toBe('currentColor')
+    expect(path?.getAttribute('fill-rule')).toBe('evenodd')
+    expect(path?.getAttribute('d')).toBe(
+      'M39 7L77 20L93 57L112 34L131 57L147 20L185 7L145 85L112 105L79 85ZM91 76L112 90L133 76L112 63Z',
+    )
+  }
+
+  it('uses the same Wyvern crest in the top bar', () => {
+    act(() => {
+      root.render(
+        <MemoryRouter>
+          <SiteTopBar />
+        </MemoryRouter>,
+      )
+    })
+    expectWyvernCrest(container.querySelector('.site-top-bar a[aria-label="Wyvern Systems"] svg'))
+  })
+
   it('puts the destination brand logo in front of the button label', () => {
     renderCard({
       item: item({
@@ -205,7 +227,7 @@ describe('ProjectCard actions', () => {
     }
     expect(fills(logoFor('VS Code Marketplace'))).toContain('#007ACC')
     expect(fills(logoFor('Open VSX Registry'))).toEqual(['#c160ef', '#a60ee5'])
-    expect(logoFor('Wyvern Systems')?.getAttribute('src')).toMatch(/\/wyvern-systems-logo\.png$/)
+    expectWyvernCrest(logoFor('Wyvern Systems'))
     expect(fills(logoFor('YouTube')?.querySelector('svg') ?? null)).toEqual(['#ff0000', '#fff'])
     expect(fills(logoFor('Paper'))[0]).toBe('#e2231a')
     expect(logoFor('Play on WebSim.AI')).toBeNull()

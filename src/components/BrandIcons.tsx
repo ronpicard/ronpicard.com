@@ -108,17 +108,23 @@ export function OpenVsxIcon({ size = 22, className }: IconProps) {
   )
 }
 
-/** Wyvern Systems' gradient logo, shipped as a keyed-out PNG. */
+/** Wyvern Systems' crest follows the surrounding text color. */
 export function WyvernIcon({ size = 22, className }: IconProps) {
   return (
-    <img
+    <svg
       className={className}
-      src={`${getViteBasePath()}/wyvern-systems-logo.png`}
-      alt=""
+      data-brand="wyvern"
+      viewBox="36 5 152 102"
       width={size}
       height={size}
-      decoding="async"
-    />
+      aria-hidden
+    >
+      <path
+        fill="currentColor"
+        fillRule="evenodd"
+        d="M39 7L77 20L93 57L112 34L131 57L147 20L185 7L145 85L112 105L79 85ZM91 76L112 90L133 76L112 63Z"
+      />
+    </svg>
   )
 }
 
