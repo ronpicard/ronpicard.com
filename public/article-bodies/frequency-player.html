@@ -1,6 +1,10 @@
 <p>Frequency Player is a tone and frequency generator that runs in the browser. Play any frequency from 20 Hz to 20 kHz as a sine, triangle, square or sawtooth wave, and always see the musical note it is nearest and how many cents away it sits.</p>
 <p>Drag a dial of note names to tune by ear and flick it to glide, tap any of the 88 piano keys to jump to that note, type an exact value such as 440 or 2.5k, or nudge it with buttons that step by an octave, a semitone, 1 Hz or 0.1 Hz and repeat while held. A logarithmic slider sweeps the whole audible range, presets cover test tones like 60 Hz hum and 1 kHz, and the reference pitch for A4 is adjustable. Tones start, stop and retune without clicks. It works with mouse, keyboard and touch on phones and desktops.</p>
 
+<figure>
+  <img src="resources/frequency-player-2026-12-15.jpg" alt="Frequency Player playing a 440 Hz sine wave with volume and recent tones visible">
+  <figcaption>Here I’m playing A4 at 440 Hz. Recent tones lets me switch back to 432 Hz or middle C without typing the frequency again.</figcaption>
+</figure>
 <h2>How it works</h2>
 <p>A single Web Audio oscillator feeds a gain node. Starting and stopping ramp the gain, and frequency changes glide over a few milliseconds, so the speaker never sees a step. That is what keeps tones free of clicks.</p>
 <p>Square and sawtooth waves are much louder than a sine at the same gain, so each waveform is trimmed to a similar loudness, and the volume slider follows a squared curve that feels even to the ear. Notes use twelve-tone equal temperament relative to the chosen A4, and the logarithmic slider gives every octave the same length.</p>

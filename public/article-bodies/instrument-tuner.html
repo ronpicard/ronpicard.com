@@ -1,6 +1,10 @@
 <p>Instrument Tuner is a chromatic and instrument tuner that runs in the browser. Play a note and it shows the note name with its octave, such as A4, the exact frequency it hears, and how many cents sharp or flat you are on a needle gauge that turns green inside 5 cents.</p>
 <p>Pick guitar (standard, Drop D, DADGAD, Open G or 7-string), 4- or 5-string bass, ukulele, violin, viola, cello, double bass, mandolin or banjo and it follows whichever string you play, or tap a string to hear its pitch and lock onto it. A reference tone plays any note or any typed frequency from 20 Hz to 20 kHz, and A4 can be set anywhere from 400 to 480 Hz. Audio never leaves your device, and the app works on phones and desktops.</p>
 
+<figure>
+  <img src="resources/instrument-tuner-2026-12-15.jpg" alt="Guitar tuner with a centered needle and green checks above tuned strings">
+  <figcaption>I used test tones to demonstrate the tuner. Each string earns a check when its pitch holds steady in the green zone.</figcaption>
+</figure>
 <h2>How it works</h2>
 <p>Pitch detection uses the McLeod Pitch Method: a normalized square difference function over a 4096-sample window, peak picking, and parabolic interpolation for sub-sample accuracy. On synthetic test tones it reads to within a cent from 41 Hz, a bass's low E, up to 1.76 kHz, and it finds the fundamental of harmonic-rich plucked tones.</p>
 <p>A short median filter steadies the reading, and a jump of more than a fifth starts a fresh note instead of blending. The last note stays on screen briefly after the sound stops, so a decaying string remains readable.</p>
