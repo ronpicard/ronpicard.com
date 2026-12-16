@@ -126,7 +126,7 @@ describe('articles catalog', () => {
 describe('Bot Legger article', () => {
   it('leads with a Bot Legger site link and plays the tour video from botlegger.com', () => {
     const botlegger = articles.find((a) => a.sourceSlug === 'botlegger')!
-    expect(articles[0]).toBe(botlegger)
+    expect(articles.filter((article) => article.pinned)).toEqual([botlegger])
     const links = articleExtraLinks(botlegger)
     expect(links[0]).toMatchObject({ label: 'Bot Legger', href: 'https://botlegger.com/', lead: true })
     expect(links.filter((l) => l.lead)).toHaveLength(1)

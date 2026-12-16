@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Three new web app posts cover The Clockwork World, Storm Chaser, and The Impossible Mansion. Each includes a live demo and a link to the source code.
 - The homepage now introduces my software and flying projects with an aircraft illustration. Browse projects, articles, or engineering lessons and filter the catalog by topic.
 - Search now looks inside article text as well as titles and summaries, so a word like "iptables" finds the router tutorial. Posts that match by title or summary come first, then posts that only mention the word.
 - Code in articles is colour-coded (commands, comments, strings, keywords, numbers), and each code block has a Copy button. In a terminal session it copies just the commands, without the `$` or `mysql>` prompts or their output.
